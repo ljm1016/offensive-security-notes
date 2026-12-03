@@ -1,4 +1,10 @@
 
+
+Nmap script to enumerate for SMB shares:
+```
+nmap -p445 --script smb-protocols <target>
+nmap -p445 --script smb2-security-mode,smb2-capabilities <target>
+```
 ## SMB (445)
 ```bash
 enum4linux -a <target>              # users, shares, groups, OS info, password policy — good first pass

