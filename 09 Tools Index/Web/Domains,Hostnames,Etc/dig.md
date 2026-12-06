@@ -13,3 +13,8 @@ Check for hidden strings:
 
 Find authoritative nameservers:
 `dig NS target.url`
+
+Check what is hosting the site:
+```
+dig +short target.url
+```
