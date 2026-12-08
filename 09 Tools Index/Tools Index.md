@@ -57,7 +57,7 @@ Active Directory (command-syntax and tool cards, live in this folder):
 - [[evil-winrm]] — WinRM shell, password or pass-the-hash
 
 Post Exploitation → [[Post-Exploitation Basics]] (06 Post Exploitation):
-- [[Privilege Escalation]]
+- [[00 Linux Privesc Checklist]]
 - [[Persistence]]
 - [[Credential Dumping]]
 - [[Pivoting]]

@@ -346,7 +346,7 @@ Exploit driver vulnerability:
 ---
 
 ## Related Guides
-- [[Windows Privilege Escalation]] — complete privilege escalation techniques
+- [[00 Windows Privesc Checklist]] — complete privilege escalation techniques
 - [[SUID + GTFO Bins]] — similar patterns on Linux
-- [[Service Misconfiguration]] — services as escalation vector
+- [[Service Misconfigurations]] — services as escalation vector
 - [[UAC Bypass]] — circumventing elevation prompts

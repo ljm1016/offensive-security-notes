@@ -390,4 +390,4 @@ Check version in Bloodhound GUI and match Sharphound download.
 - [[AD Enumeration with Runas]] — running Sharphound with injected creds
 - [[PowerShell AD Enumeration]] — manual AD data collection
 - [[NTLM Password Spraying]] — finding initial valid credentials
-- [[Windows Privilege Escalation]] — exploiting attack paths found by Bloodhound
+- [[00 Windows Privesc Checklist]] — exploiting attack paths found by Bloodhound
