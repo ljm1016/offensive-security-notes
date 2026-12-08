@@ -30,7 +30,7 @@ Scanning + Enumeration → [[03 Scanning + Enumeration]]:
 - [[PowerShell AD Enumeration]] — AD-RSAT cmdlets, user/group/computer enumeration, password policy
 - [[Bloodhound Analysis]] — graph-based AD attack path discovery, Sharphound collection, Neo4j setup
 
-Windows Fundamentals → [[08 Windows Privilege Escalation]]:
+Windows Fundamentals → [[Windows NT Fundamentals]]:
 - [[Windows NT Fundamentals]] — kernel/user mode, processes, SIDs, tokens, privileges, integrity levels, UAC
 
 Exploitation → [[05 Exploitation]]:
