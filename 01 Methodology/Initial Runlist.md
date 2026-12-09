@@ -2,7 +2,7 @@
 
 The first 15–20 minutes of a black-box internal engagement: orient → discover → scan → first-look enumeration → get organized. Tuned to the **CYBR401 final ROE** (3 servers on `10.90.X.0/24`, unauthenticated start, grab `user.txt` + `root.txt`). After this, branch to the per-service notes. Reusable for any internal black-box box.
 
-> **OS note:** the ROE doesn't state the targets' OS. They're *likely Linux* — `root.txt` is in `/root`, the §6.2 evidence command is bash (`cat user.txt; date; echo`), and the testing machine is a Linux desktop — but **confirm per host** at step 3 (`nmap -O`, TTLs, service banners). If one turns out Windows, swap in [[00 Windows Privesc Checklist]] and `smbclient`/`crackmapexec` enumeration.
+> **OS note:** the ROE doesn't state the OS, but all signs point to **standalone Linux** — `root.txt` is in `/root`, the §6.2 evidence command is bash (`cat user.txt; date; echo`), the testing machine is a Linux desktop, and the instructor **confirmed no Active Directory**. Treat all three as Linux; still glance at `nmap -O` / banners per host. (A lone Windows box is unlikely but not impossible — if you ever see 3389/5985, fall back to [[00 Windows Privesc Checklist]].)
 
 > **Scope discipline (ROE):** only the **three** servers are in scope. The gateway, other testers' environments, the lab platform/D2L, and any other device that answers discovery are **OUT**. **No DoS.** Capture evidence **before** any lab reset (a reset reissues all flags). Window is **2 hours** — move.
 
@@ -59,26 +59,29 @@ echo "<ip> archive newsroom intranet lab.internal" | sudo tee -a /etc/hosts
 |---|---|---|
 | **21 FTP** (archive) | `ftp`/`curl ftp://anonymous:anonymous@<ip>/` — anonymous listing, pull every file | [[CYBR401 Lab 3 - Service Exploitation & PCAP Analysis]] |
 | **22 SSH** | note version; park it — come back with creds/keys you loot | [[SSH Brute Force & Attacks]] |
-| **80/443 HTTP** (newsroom/intranet) | `curl -I`, `curl` the root, `/robots.txt`; identify the app | [[CURL]] · [[1. Where to even start]] |
+| **80/443 HTTP** (the one web box) | `curl -I`, `curl` the root, `/robots.txt`; fingerprint the app | [[CURL]] · [[1. Where to even start]] |
 | **SMB 139/445** | `smbclient -L //<ip> -N`, `enum4linux -a <ip>` | [[SMB + SNMP Enum]] · [[Enum4Linux]] |
 | **Other high port** | `nc -nv <ip> <port>` — grab the banner, read what it says | [[netcat]] |
 
-## 5. Web first-look (newsroom + intranet) (per host)
+## 5. Web first-look — the one web box (expect only one)
 ```bash
-whatweb http://<ip>/ ; curl -s -I http://<ip>/
-curl -s http://<ip>/robots.txt
+whatweb http://<ip>/ ; curl -s -I http://<ip>/      # server, framework, any CMS + version
+curl -s http://<ip>/robots.txt                       # disallowed paths often point at the app
 # content discovery (your Lab 6 workhorse)
 ffuf -w /usr/share/wordlists/SecLists/Discovery/Web-Content/raft-medium-words.txt \
-     -u http://<ip>/FUZZ -e .php,.txt,.bak,.html -ac -o scans/ffuf_<ip>.csv -of csv
+     -u http://<ip>/FUZZ -e .php,.txt,.bak,.html,.zip -ac -o scans/ffuf_<ip>.csv -of csv
 ```
-- Blog (**newsroom**) → check for WordPress/CMS → [[WordPress]] / [[wpscan]]. Staff portal (**intranet**) → login, params, cookies → [[1. Where to even start]], [[Broken Access Control]], [[SQL Injection]].
+**Fingerprint first, then branch:**
+- **A CMS** (don't assume WordPress — could be Joomla, Drupal, Ghost, or a custom one): read the `whatweb`/`Wappalyzer` output and page source (`<meta name="generator">`, `/CHANGELOG.txt`, `/administrator/`, `/user/login`). Get the **exact version**, then `searchsploit <cms> <version>`. WP → [[wpscan]] / [[WordPress]]; anything else → version-specific public exploit.
+- **An app server / custom app**: look for an admin or login panel, parameters, cookies → [[1. Where to even start]], [[Broken Access Control]], [[SQL Injection]], [[File Upload Vulnerabilities]], [[Local File Inclusion]]. Default creds on any admin panel are always worth a try ([[Web Login Brute Force]]).
+- Either way, a **version string → `searchsploit` / Exploit-DB** is permitted by the ROE and is often the fastest path in.
 
 ## 6. Foothold → user.txt → privesc → root.txt (per server)
 For each shell you land:
 ```bash
 cat user.txt; date; echo "Liam McElligott, CYBR 401"   # EVIDENCE command (ROE §6.2) — screenshot this
 ```
-- Then run privesc enumeration **immediately**: [[00 Linux Privesc Checklist]] (`sudo -l` first, then SUID / caps / cron / creds). Your Lab 8 boxes map straight onto it. If the host is **Windows**, use [[00 Windows Privesc Checklist]] instead (`whoami /priv`, WinPEAS).
+- Then run privesc enumeration **immediately**: [[00 Linux Privesc Checklist]] (`sudo -l` first, then SUID / caps / cron / creds). Your Lab 8 boxes map straight onto it.
 - Repeat the evidence command for `root.txt`.
 
 ## 7. Discipline while you work
