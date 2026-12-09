@@ -57,10 +57,11 @@ echo "<ip> archive newsroom intranet lab.internal" | sudo tee -a /etc/hosts
 
 | What you see | First move | Note |
 |---|---|---|
-| **21 FTP** (archive) | `ftp`/`curl ftp://anonymous:anonymous@<ip>/` — anonymous listing, pull every file | [[CYBR401 Lab 3 - Service Exploitation & PCAP Analysis]] |
+| **21 FTP** (archive) | anonymous login, mirror everything, version→searchsploit | [[FTP Enumeration & Exploitation]] · [[CYBR401 Lab 3 - Service Exploitation & PCAP Analysis]] |
 | **22 SSH** | note version; park it — come back with creds/keys you loot | [[SSH Brute Force & Attacks]] |
-| **80/443 HTTP** (the one web box) | `curl -I`, `curl` the root, `/robots.txt`; fingerprint the app | [[CURL]] · [[1. Where to even start]] |
-| **SMB 139/445** | `smbclient -L //<ip> -N`, `enum4linux -a <ip>` | [[SMB + SNMP Enum]] · [[Enum4Linux]] |
+| **80/443 + high HTTP** (web box) | `curl -I`, root, `/robots.txt`; fingerprint → CMS or app server | [[CMS Enumeration]] · [[App Server Footholds]] · [[1. Where to even start]] |
+| **111 / 2049 NFS** | `showmount -e <ip>`; mount read-only; `no_root_squash`? | [[NFS Enumeration]] |
+| **139/445 SMB** | `smbclient -L //<ip> -N`, `enum4linux -a <ip>` | [[SMB + SNMP Enum]] · [[Enum4Linux]] |
 | **Other high port** | `nc -nv <ip> <port>` — grab the banner, read what it says | [[netcat]] |
 
 ## 5. Web first-look — the one web box (expect only one)
@@ -72,8 +73,9 @@ ffuf -w /usr/share/wordlists/SecLists/Discovery/Web-Content/raft-medium-words.tx
      -u http://<ip>/FUZZ -e .php,.txt,.bak,.html,.zip -ac -o scans/ffuf_<ip>.csv -of csv
 ```
 **Fingerprint first, then branch:**
-- **A CMS** (don't assume WordPress — could be Joomla, Drupal, Ghost, or a custom one): read the `whatweb`/`Wappalyzer` output and page source (`<meta name="generator">`, `/CHANGELOG.txt`, `/administrator/`, `/user/login`). Get the **exact version**, then `searchsploit <cms> <version>`. WP → [[wpscan]] / [[WordPress]]; anything else → version-specific public exploit.
-- **An app server / custom app**: look for an admin or login panel, parameters, cookies → [[1. Where to even start]], [[Broken Access Control]], [[SQL Injection]], [[File Upload Vulnerabilities]], [[Local File Inclusion]]. Default creds on any admin panel are always worth a try ([[Web Login Brute Force]]).
+- **A CMS** (don't assume WordPress — could be Joomla, Drupal, Ghost, or a custom one): identify it, get the **exact version**, then `searchsploit` / scanner / default-cred the admin panel → [[CMS Enumeration]].
+- **An app server / management UI** (Tomcat, Jenkins, phpMyAdmin, exposed `.git`…), often on a high HTTP port: default creds → built-in deploy/exec → [[App Server Footholds]].
+- **A custom app**: admin/login panel, parameters, cookies → [[1. Where to even start]], [[Broken Access Control]], [[SQL Injection]], [[File Upload Vulnerabilities]], [[Local File Inclusion]]; default creds always worth a try ([[Web Login Brute Force]]).
 - Either way, a **version string → `searchsploit` / Exploit-DB** is permitted by the ROE and is often the fastest path in.
 
 ## 6. Foothold → user.txt → privesc → root.txt (per server)
